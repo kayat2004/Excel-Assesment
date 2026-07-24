@@ -1,0 +1,26 @@
+Notes & Methodology
+
+
+Data Source
+Aggregated from Data1.xlsx, sheet 'Data' — 540,388 transaction-level rows (InvoiceNo, StockCode, Description, Quantity, Invoice_Date, UnitPrice, CustomerID, Country, Total Revenue), covering 1 Dec 2010 through 9 Dec 2011.
+
+Data Quality
+December 2011 is a partial month (only 1-9 Dec present in the extract). It is excluded from the trend regression and seasonal index calculation and shown for reference only in 'Monthly Data'. Only ~12 full calendar months of history exist, i.e. a single seasonal cycle — seasonal indices below are therefore a first-pass estimate. Reliable seasonal decomposition normally wants 2+ full years; re-run this model once a second year of data is available.
+
+Method 1 — Moving Average
+'Moving Average (ToolPak)' sheet reproduces Excel's Data Analysis ToolPak Moving Average tool with Interval = 3 (three-month window). To generate it natively in Excel: Data tab -> Data Analysis -> Moving Average -> Input Range = Monthly Data!E5:E16, Interval = 3, check 'Chart Output' and 'Standard Errors', Output Range = this sheet. Used here as a cross-check on forecast accuracy (MAPE, error std dev), not as the primary forecast, because a simple moving average lags turning points and cannot project forward more than one period without re-feeding its own forecasts.
+
+Method 2 — Seasonal Index
+'Seasonal Index' sheet computes each calendar month's index as (month revenue) / (average monthly revenue across the 12-month base period), a ratio-to-annual-average method. An index above 1.0 means that month typically runs above the annual average (e.g. Sep-Nov show strong indices — Q4 holiday build-up); an index below 1.0 means below average (Jan-Feb are the softest months).
+
+Method 3 — Trend Regression
+'Trend & Forecast' sheet fits a linear trend (SLOPE/INTERCEPT/RSQ, equivalent to Excel's Data Analysis ToolPak Regression tool) to the 12 deseasonalized monthly index points (x = 1..12). To generate it natively: Data tab -> Data Analysis -> Regression -> Y Range = Monthly Data!E5:E16, X Range = Monthly Data!D5:D16, check 'Line Fit Plots'. The trend line is then multiplied by each forecast month's seasonal index to produce a seasonally-adjusted forecast for Jan, Feb and Mar 2012 (x = 13,14,15), summed to a Q1 2012 revenue forecast.
+
+Variance Analysis
+'Variance Analysis' sheet compares each historical month's actual revenue to its 'expected' value (trend x seasonal index). A month is flagged SIGNIFICANT when the % variance exceeds the threshold in cell B3 (default 15%, editable — highlighted yellow). Conditional formatting highlights flagged rows and out-of-threshold variance cells in red.
+
+Key Assumption
+15% variance threshold and the 3-month Moving Average window are analyst judgment calls appropriate for a single year of e-commerce transaction data; tighten or loosen the threshold in 'Variance Analysis'!B3 as more history accumulates.
+
+Headline Result
+Q1 2012 revenue is forecast at the seasonally-adjusted trend value shown in 'Trend & Forecast'!E30, reflecting the underlying month-over-month growth trend combined with the historically soft Jan-Feb-Mar seasonal pattern.
